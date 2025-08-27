@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Up Game</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-container {
+            text-align: center;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            max-width: 700px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+        }
+
+        .instruction-card {
+            background: linear-gradient(45deg, #ff9a9e, #fecfef);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .instruction-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2d3436;
+            margin-bottom: 15px;
+        }
+
+        .instruction-details {
+            font-size: 1.2rem;
+            color: #636e72;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #fd79a8, #fdcb6e);
+            box-shadow: 0 5px 15px rgba(253, 121, 168, 0.4);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 8px 25px rgba(253, 121, 168, 0.6);
+        }
+
+        .timer {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e17055;
+            margin: 20px 0;
+            padding: 15px;
+            background: #fff5f5;
+            border-radius: 10px;
+            border: 3px solid #e17055;
+        }
+
+        .timer.warning {
+            animation: pulse 1s infinite;
+            color: #d63031;
+            border-color: #d63031;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .celebration {
+            font-size: 3rem;
+            margin: 20px 0;
+            animation: bounce 1s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        .group-tips {
+            background: #e8f4fd;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #0984e3;
+        }
+
+        .group-tips h3 {
+            color: #0984e3;
+            margin-top: 0;
+        }
+
+        .tips-list {
+            text-align: left;
+            color: #2d3436;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .instruction-text {
+                font-size: 1.5rem;
+            }
+            
+            .instruction-details {
+                font-size: 1rem;
+            }
+            
+            .game-container {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎯 Group Up Game! 🎯</h1>
+        <p class="subtitle">Get ready to form groups based on fun personal factors!</p>
+        
+        <div class="instruction-card" id="instructionCard">
+            <div class="instruction-text" id="instructionText">
+                Click "Start Game" to get your first grouping challenge!
+            </div>
+            <div class="instruction-details" id="instructionDetails">
+                Get ready to move and find your group quickly!
+            </div>
+        </div>
+
+        <div class="timer" id="timer" style="display: none;">
+            Time: <span id="timeLeft">30</span> seconds
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="startBtn" onclick="startGame()">
+                🚀 Start Game
+            </button>
+            <button class="btn btn-secondary" id="nextBtn" onclick="nextChallenge()" style="display: none;">
+                ➡️ Next Challenge
+            </button>
+            <button class="btn btn-secondary" onclick="showTips()">
+                💡 Tips
+            </button>
+        </div>
+
+        <div class="group-tips" id="tips" style="display: none;">
+            <h3>🌟 How to Play:</h3>
+            <div class="tips-list">
+                • Listen carefully to the grouping instruction<br>
+                • Move quickly but safely to find others who match<br>
+                • Work together to form your group<br>
+                • Have fun and be inclusive - help others join!<br>
+                • Each challenge has 30 seconds to form groups
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const groupingChallenges = [
+            {
+                instruction: "🎂 Group by Birth Month!",
+                details: "Find others born in the same month as you. Form groups of people with the same birth month!"
+            },
+            {
+                instruction: "🌈 Group by Favorite Color!",
+                details: "Call out your favorite color and find others who love the same color. Make colorful groups!"
+            },
+            {
+                instruction: "👟 Group by Shoe Type!",
+                details: "Look at your shoes! Group with others wearing sneakers, sandals, boots, or other shoe types!"
+            },
+            {
+                instruction: "🏠 Group by Number of Siblings!",
+                details: "Hold up fingers for how many brothers and sisters you have. Find others with the same number!"
+            },
+            {
+                instruction: "🐾 Group by Favorite Animal!",
+                details: "What's your favorite animal? Find others who love cats, dogs, elephants, or the same animal as you!"
+            },
+            {
+                instruction: "🍕 Group by Favorite Food!",
+                details: "Call out your favorite food! Group with others who love pizza, ice cream, or the same tasty treats!"
+            },
+            {
+                instruction: "📏 Group by Height!",
+                details: "Stand next to people who are about the same height as you. Make tall, medium, and short groups!"
+            },
+            {
+                instruction: "🎵 Group by Favorite Music!",
+                details: "Do you like pop, rock, classical, or other music? Find your music-loving friends!"
+            },
+            {
+                instruction: "🌍 Group by Dream Vacation!",
+                details: "Where would you love to visit? Beach, mountains, cities, or space? Find fellow dreamers!"
+            },
+            {
+                instruction: "🎨 Group by Hobby!",
+                details: "What do you love doing? Drawing, sports, reading, gaming? Find others with the same hobby!"
+            },
+            {
+                instruction: "🌟 Group by Personality Type!",
+                details: "Are you shy, outgoing, funny, or thoughtful? Find others with similar personalities!"
+            },
+            {
+                instruction: "🎪 Group by Fun Skill!",
+                details: "Can you whistle, wiggle your ears, or do a cartwheel? Group by your special talents!"
+            }
+        ];
+
+        let currentChallenge = 0;
+        let gameActive = false;
+        let timerInterval;
+        let timeLeft = 30;
+
+        function startGame() {
+            gameActive = true;
+            currentChallenge = 0;
+            showChallenge();
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'inline-block';
+        }
+
+        function showChallenge() {
+            if (currentChallenge >= groupingChallenges.length) {
+                endGame();
+                return;
+            }
+
+            const challenge = groupingChallenges[currentChallenge];
+            document.getElementById('instructionText').textContent = challenge.instruction;
+            document.getElementById('instructionDetails').textContent = challenge.details;
+            
+            startTimer();
+        }
+
+        function startTimer() {
+            timeLeft = 30;
+            const timerElement = document.getElementById('timer');
+            const timeLeftElement = document.getElementById('timeLeft');
+            
+            timerElement.style.display = 'block';
+            timerElement.classList.remove('warning');
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timeLeftElement.textContent = timeLeft;
+                
+                if (timeLeft <= 10) {
+                    timerElement.classList.add('warning');
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timeUp();
+                }
+            }, 1000);
+        }
+
+        function timeUp() {
+            document.getElementById('instructionText').innerHTML = '⏰ Time\'s Up!';
+            document.getElementById('instructionDetails').textContent = 'Great job forming groups! Ready for the next challenge?';
+            document.getElementById('timer').style.display = 'none';
+        }
+
+        function nextChallenge() {
+            clearInterval(timerInterval);
+            currentChallenge++;
+            
+            if (currentChallenge >= groupingChallenges.length) {
+                endGame();
+            } else {
+                showChallenge();
+            }
+        }
+
+        function endGame() {
+            document.getElementById('instructionText').innerHTML = '🎉 Amazing Job! 🎉';
+            document.getElementById('instructionDetails').textContent = 'You completed all the grouping challenges! You\'re great at working together!';
+            document.getElementById('timer').style.display = 'none';
+            document.getElementById('nextBtn').textContent = '🔄 Play Again';
+            document.getElementById('nextBtn').onclick = resetGame;
+            
+            // Add celebration
+            const celebration = document.createElement('div');
+            celebration.className = 'celebration';
+            celebration.textContent = '🌟🎊🎉🎊🌟';
+            document.getElementById('instructionCard').appendChild(celebration);
+        }
+
+        function resetGame() {
+            currentChallenge = 0;
+            gameActive = false;
+            clearInterval(timerInterval);
+            
+            document.getElementById('instructionText').textContent = 'Click "Start Game" to get your first grouping challenge!';
+            document.getElementById('instructionDetails').textContent = 'Get ready to move and find your group quickly!';
+            document.getElementById('timer').style.display = 'none';
+            document.getElementById('startBtn').style.display = 'inline-block';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('nextBtn').textContent = '➡️ Next Challenge';
+            document.getElementById('nextBtn').onclick = nextChallenge;
+            
+            // Remove celebration if it exists
+            const celebration = document.querySelector('.celebration');
+            if (celebration) {
+                celebration.remove();
+            }
+        }
+
+        function showTips() {
+            const tips = document.getElementById('tips');
+            tips.style.display = tips.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Add some floating elements for fun
+        function createFloatingElement() {
+            const emojis = ['🎯', '🌟', '🎉', '🎊', '✨', '🎈'];
+            const element = document.createElement('div');
+            element.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+            element.style.position = 'fixed';
+            element.style.left = Math.random() * window.innerWidth + 'px';
+            element.style.top = window.innerHeight + 'px';
+            element.style.fontSize = '24px';
+            element.style.pointerEvents = 'none';
+            element.style.animation = 'float 4s ease-out forwards';
+            document.body.appendChild(element);
+            
+            setTimeout(() => element.remove(), 4000);
+        }
+
+        // Add floating animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes float {
+                0% { 
+                    opacity: 1; 
+                    transform: translateY(0) rotate(0deg); 
+                }
+                100% { 
+                    opacity: 0; 
+                    transform: translateY(-100vh) rotate(360deg); 
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Create floating elements occasionally
+        setInterval(createFloatingElement, 2000);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'975b15f883dfd22a',t:'MTc1NjI5MjY0Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
